@@ -71,6 +71,7 @@
 
 
 
+
 ---
 
 ## Especificación Suplementaria (Categorización FURPS+)
@@ -100,3 +101,64 @@
 * **Implementación:** Desarrollo móvil en entorno Android nativo o híbrido con estrategia *Offline-First*.
 * **Interfaz:** Conexión asíncrona mediante API REST/JSON con el servidor backend en la nube al detectar conexión Wi-Fi o datos móviles.
 * **Operativo y Legal:** Cumplimiento con las políticas de privacidad en la gestión de datos de trabajadores y adecuación a los esquemas de pago tradicionales de la región.
+
+
+
+
+---
+
+## CU01: Registrar Asistencia y Labor Diaria
+
+* **Alcance:** Aplicación móvil AgroCuadrilla (Android)
+* **Nivel:** Objetivo del usuario
+* **Actor Principal:** Mayordomo (encargado de la cuadrilla)
+* **Stakeholders e Intereses:**
+  * **Mayordomo:** Quiere un registro rápido, ágil y sin errores bajo la luz del sol, para evitar confusiones en los pagos de la semana y optimizar el tiempo en la parcela.
+  * **Trabajadores agrícolas:** Quieren que sus días trabajados y su destajo (botes, surcos o metros avanzados) queden registrados con total transparencia para asegurar el pago correcto de su raya.
+  * **Propietario / Productor:** Quiere llevar un control exacto de los costos operativos, la mano de obra y el avance real de las labores agrícolas sin depender de cobertura de internet en el campo.
+
+* **Precondiciones:** 
+  * El mayordomo ha iniciado sesión previamente en la aplicación móvil con sus credenciales autorizadas.
+  * La aplicación cuenta localmente con el catálogo actualizado de los trabajadores adscritos a la cuadrilla.
+
+* **Éxito garantizado (Poscondiciones):** 
+  * La asistencia diaria y el rendimiento por destajo quedan almacenados de manera segura en la base de datos local (SQLite/Room).
+  * Los totales acumulados de la semana para cada trabajador se actualizan automáticamente.
+  * Los registros quedan marcados pendientes de sincronización asíncrona hacia la nube en cuanto el dispositivo detecte conectividad.
+
+* **Principal escenario de éxito:**
+  1. El mayordomo llega a la zona de trabajo y abre el módulo de pase de lista en la aplicación móvil.
+  2. El sistema muestra la lista completa de los trabajadores activos de la cuadrilla del día.
+  3. El mayordomo selecciona el estado de asistencia ("Presente", "Falta" o "Permiso") para cada trabajador.
+  4. Para los trabajadores bajo modalidad de destajo, el mayordomo introduce la cantidad de unidades avanzadas (ej. botes cosechados o surcos terminados).
+  5. El sistema registra de forma instantánea cada línea de asistencia y calcula el acumulado diario del jornal o destajo.
+  6. El mayordomo repite los pasos 3 y 4 hasta concluir con todos los integrantes de la cuadrilla.
+  7. El sistema presenta un resumen general con el total de asistentes y el costo parcial acumulado del día.
+  8. El mayordomo confirma y guarda el cierre del pase de lista diario.
+  9. El sistema almacena los datos de forma local y confirma el éxito de la operación en pantalla.
+
+* **Extensiones (Flujos alternativos):**
+  * **3a. Trabajador temporal o no listado:**
+    1. El mayordomo selecciona la opción de "Agregar trabajador eventual".
+    2. El sistema solicita el nombre y datos básicos, los registra de manera local y continúa con el pase de lista normal.
+  * **4a. Error de captura en las unidades de destajo:**
+    1. El sistema detecta un valor numérico inválido o negativo y muestra una alerta visual.
+    2. El mayordomo corrige el dato numérico y el sistema valida de nuevo.
+  * ***b. En cualquier momento el dispositivo pierde energía o se apaga:**
+    1. Gracias al almacenamiento local por transacciones atómicas, al reiniciar la aplicación se recupera automáticamente el último estado guardado sin pérdida de datos.
+
+* **Requisitos especiales:**
+  * Interfaz de usuario táctil optimizada con botones de gran tamaño para facilitar la operación rápida con una sola mano bajo luz solar directa.
+  * Tiempo de respuesta del almacenamiento local menor a 1 segundo por cada registro guardado.
+  * Funcionamiento 100% offline (sin dependencia de red celular o Wi-Fi en la parcela).
+
+* **Lista de variaciones de tecnología y datos:**
+  * 3a. La selección de asistencia puede realizarse mediante toques individuales en pantalla o usando casillas de verificación rápida ("Marcar todos presentes").
+  * 4a. El ingreso de cantidades de destajo se realiza mediante teclado numérico táctil adaptado en la interfaz móvil.
+
+* **Frecuencia de ocurrencia:** 
+  * Diaria (generalmente al inicio y al término de la jornada laboral en campo).
+
+* **Cuestiones abiertas:**
+  * ¿Se requerirá validar la asistencia mediante algún código QR o identificación en el futuro?
+  * ¿Debe permitir el sistema realizar correcciones en la asistencia de días anteriores una vez cerrado el turno?
