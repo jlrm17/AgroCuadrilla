@@ -284,3 +284,64 @@
 * **Cuestiones abiertas:**
   * ¿Quién tendrá prioridad si se edita un mismo dato tanto en la nube como en el dispositivo móvil (regla *last-write-wins* o validación del administrador)?
   * ¿Se requerirá un botón para forzar la descarga completa del catálogo de trabajadores al iniciar una nueva temporada agrícola?
+
+
+  ---
+
+
+  ## CU04: Gestionar Cuadrilla y Tarifas de Labor
+
+* **Alcance:** Aplicación móvil AgroCuadrilla (Android)
+* **Nivel:** Objetivo del usuario
+* **Actor Principal:** Mayordomo (encargado de la cuadrilla)
+* **Actores Secundarios / de Soporte:** Base de datos local (SQLite/Room)
+* **Stakeholders e Intereses:**
+  * **Mayordomo:** Quiere dar de alta, editar o dar de baja trabajadores rápidamente y ajustar tarifas por jornal o destajo (bote, surco, metro) según la labor agrícola del día.
+  * **Trabajadores agrícolas:** Quieren que sus datos y la tarifa acordada por su trabajo queden claros y vigentes para evitar malentendidos al momento de cobrar.
+  * **Propietario / Productor:** Quiere que las tarifas aplicadas coincidan con lo autorizado para la parcela y que el padrón de la cuadrilla refleje con exactitud quién trabaja en cada periodo.
+
+* **Precondiciones:**
+  * El mayordomo ha iniciado sesión previamente en la aplicación móvil con sus credenciales autorizadas.
+  * La aplicación cuenta con almacenamiento local disponible (SQLite/Room).
+
+* **Éxito garantizado (Poscondiciones):**
+  * Los cambios en el catálogo de trabajadores (altas, modificaciones o bajas/inactivaciones) y las tarifas de labor quedan guardados de forma persistente en la base de datos local.
+  * Los módulos de asistencia, destajo y liquidación reflejan las tarifas y trabajadores activos vigentes sin afectar el historial ya cerrado de periodos anteriores.
+  * Los cambios quedan marcados pendientes de sincronización hacia la nube cuando haya conectividad.
+
+* **Principal escenario de éxito:**
+  1. El mayordomo abre el módulo de gestión de cuadrilla y tarifas en la aplicación móvil.
+  2. El sistema muestra la lista de trabajadores registrados y las tarifas vigentes de jornal o destajo.
+  3. El mayordomo selecciona registrar un nuevo trabajador o modificar una tarifa de labor (por ejemplo, precio por bote o jornal diario).
+  4. El mayordomo ingresa los datos solicitados (nombre, modalidad de pago por jornal o destajo y monto de tarifa) y confirma.
+  5. El sistema valida los datos, guarda el registro en la base de datos local y actualiza la vista en pantalla.
+  6. El mayordomo repite los pasos 3 a 5 si necesita realizar más ajustes y sale del módulo.
+
+* **Extensiones (Flujos alternativos):**
+  * **3a. El mayordomo da de baja o marca como inactivo a un trabajador:**
+    1. El mayordomo selecciona al trabajador y elige la opción de desactivar o dar de baja.
+    2. El sistema solicita confirmación y marca al trabajador como inactivo en el catálogo local, conservando su historial previo de asistencias, préstamos y pagos.
+  * **4a. Datos incompletos o tarifa inválida (cero o negativa):**
+    1. El sistema detecta el campo faltante o el valor no válido y muestra un aviso en pantalla.
+    2. El mayordomo corrige la información y reintenta guardar.
+  * **4b. Se intenta registrar un trabajador con nombre duplicado en la misma cuadrilla:**
+    1. El sistema alerta sobre una posible coincidencia con un trabajador ya existente.
+    2. El mayordomo decide si confirma el registro (por ejemplo, para distinguir homónimos) o cancela la operación.
+  * ***b. En cualquier momento el dispositivo se queda sin batería o se reinicia:**
+    1. Las transacciones locales atómicas conservan los cambios confirmados antes del corte y evitan registros corruptos.
+
+* **Requisitos especiales:**
+  * Operación 100% offline en campo con respuesta inmediata (menor a 1 segundo en operaciones locales).
+  * Formularios sencillos y directos con pocos campos para agilizar la captura en el celular.
+  * Respeto a la integridad histórica: cambiar una tarifa o dar de baja a un trabajador no debe alterar liquidaciones pasadas ya cerradas.
+
+* **Lista de variaciones de tecnología y datos:**
+  * 4a. Las tarifas pueden configurarse por jornada completa, medio día o por unidad de destajo (bote, caja, surco, metro o tarea).
+  * 4a. Los montos se capturan mediante teclado numérico táctil de la aplicación.
+
+* **Frecuencia de ocurrencia:**
+  * Variable (semanal al iniciar ciclo/parcela o puntual cuando ingresan trabajadores eventuales o cambia la labor).
+
+* **Cuestiones abiertas:**
+  * ¿Se requerirá que el propietario o administrador apruebe previamente los cambios de tarifa antes de aplicarlos en la liquidación?
+  * ¿Cómo se manejará el saldo pendiente de un trabajador que causa baja antes de liquidar un préstamo?
