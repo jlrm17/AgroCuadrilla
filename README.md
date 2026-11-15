@@ -228,4 +228,59 @@
 
   ---
 
-  
+  ## CU03: Sincronizar Datos Locales con la Nube
+
+* **Alcance:** Aplicación móvil AgroCuadrilla (Android) y servicio de sincronización en la nube
+* **Nivel:** Objetivo del usuario
+* **Actor Principal:** Mayordomo (encargado de la cuadrilla)
+* **Actores Secundarios / de Soporte:** Base de datos local (SQLite/Room), Servicio remoto de sincronización / API
+* **Stakeholders e Intereses:**
+  * **Mayordomo:** Quiere que sus registros de asistencia, destajos, préstamos y liquidaciones queden respaldados de forma segura sin tener que preocuparse por perder información si cambia o repara su teléfono.
+  * **Propietario / Productor:** Quiere consultar información actualizada y confiable de las cuadrillas, costos de mano de obra y cierres semanales una vez que haya conexión a internet.
+  * **Trabajadores agrícolas:** Quieren que el historial de sus jornadas, destajos y pagos quede íntegro y sin alteraciones indebidas tras la sincronización.
+
+* **Precondiciones:**
+  * El mayordomo ha iniciado sesión previamente en la aplicación móvil con sus credenciales autorizadas.
+  * Existen registros locales pendientes de sincronización o actualizaciones disponibles en el catálogo de trabajadores/tarifas.
+
+* **Éxito garantizado (Poscondiciones):**
+  * Todos los registros locales pendientes (asistencias, destajos, préstamos y liquidaciones) se transmiten y confirman en el servidor remoto.
+  * Los registros sincronizados quedan marcados como enviados en la base de datos local (SQLite/Room), evitando duplicados.
+  * El catálogo local de trabajadores y tarifas se actualiza con los cambios remotos vigentes.
+
+* **Principal escenario de éxito:**
+  1. El mayordomo regresa a una zona con señal de datos móviles o Wi-Fi y abre la aplicación o el módulo de sincronización.
+  2. El sistema detecta conectividad disponible y verifica si existen registros locales pendientes de envío.
+  3. El mayordomo pulsa la opción de sincronizar (o el sistema inicia el proceso de envío).
+  4. El sistema envía los lotes de registros pendientes hacia el servidor remoto y solicita actualizaciones del catálogo.
+  5. El servidor valida e integra los datos y devuelve la confirmación de recepción por lote.
+  6. El sistema actualiza el estado de los registros locales a "Sincronizado", aplica las actualizaciones del catálogo y muestra un resumen de éxito en pantalla.
+
+* **Extensiones (Flujos alternativos):**
+  * **2a. No hay conexión a internet o la señal es inestable:**
+    1. El sistema notifica al mayordomo que el dispositivo sigue operando en modo offline.
+    2. El sistema conserva intactos los datos en la base de datos local y deja marcada la sincronización pendiente para un intento posterior.
+  * **4a. Falla o interrupción de red durante la transmisión de un lote:**
+    1. El sistema detiene el envío del lote afectado sin marcarlo como sincronizado.
+    2. El sistema registra el punto de control y permite reintentar cuando se restablezca la conexión, garantizando que no se dupliquen registros ya confirmados.
+  * **5a. El servidor detecta un conflicto o dato inconsistente en un registro:**
+    1. El sistema aísla el registro con observación y notifica al mayordomo para su revisión.
+    2. El resto de los registros válidos continúan su proceso de sincronización normal.
+  * ***b. En cualquier momento el dispositivo pierde energía o se cierra la app durante la sincronización:**
+    1. Las transacciones locales atómicas preservan el estado real de cada registro en SQLite/Room, permitiendo reanudar de forma segura al reabrir la aplicación.
+
+* **Requisitos especiales:**
+  * La sincronización no debe bloquear la interfaz principal ni impedir que el mayordomo consulte o registre información básica.
+  * Uso eficiente de datos móviles, adecuado para zonas rurales con ancho de banda limitado.
+  * Identificadores únicos o control de estado para evitar duplicados ante reintentos de red.
+
+* **Lista de variaciones de tecnología y datos:**
+  * 1a. La sincronización puede ejecutarse de forma manual por acción del mayordomo o de manera automática en segundo plano al detectar red.
+  * 4a. El intercambio de datos puede realizarse mediante peticiones HTTPS/JSON hacia un servicio REST o backend en la nube.
+
+* **Frecuencia de ocurrencia:**
+  * Diaria o semanal (al regresar del campo o al cierre de la jornada/semana cuando hay cobertura).
+
+* **Cuestiones abiertas:**
+  * ¿Quién tendrá prioridad si se edita un mismo dato tanto en la nube como en el dispositivo móvil (regla *last-write-wins* o validación del administrador)?
+  * ¿Se requerirá un botón para forzar la descarga completa del catálogo de trabajadores al iniciar una nueva temporada agrícola?
