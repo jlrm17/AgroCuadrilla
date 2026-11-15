@@ -162,3 +162,70 @@
 * **Cuestiones abiertas:**
   * ¿Se requerirá validar la asistencia mediante algún código QR o identificación en el futuro?
   * ¿Debe permitir el sistema realizar correcciones en la asistencia de días anteriores una vez cerrado el turno?
+
+
+  ---
+
+
+## CU02: Registrar Préstamo (Vale) y Calcular Liquidación Sabatina
+
+* **Alcance:** Aplicación móvil AgroCuadrilla (Android)
+* **Nivel:** Objetivo del usuario
+* **Actor Principal:** Mayordomo (encargado de la cuadrilla)
+* **Stakeholders e Intereses:**
+  * **Mayordomo:** Quiere llevar un control claro de los préstamos (*vales*) entregados entre semana para no perder dinero y calcular con exactitud la raya del sábado y su ganancia neta tras descontar gastos de transporte (*troca*).
+  * **Trabajadores agrícolas:** Quieren claridad y justicia en su pago semanal, viendo reflejados sus días/destajos acumulados y los descuentos exactos por vales solicitados durante la semana.
+  * **Propietario / Productor:** Quiere transparencia en los montos liquidados, respaldo de los adelantos otorgados y trazabilidad del costo operativo de la cuadrilla sin depender de conexión a internet en campo.
+
+* **Precondiciones:**
+  * El mayordomo ha iniciado sesión previamente en la aplicación móvil con sus credenciales autorizadas.
+  * Existen registros de asistencia y/o avance de labor diaria guardados localmente en la base de datos (SQLite/Room) para el ciclo semanal en curso.
+
+* **Éxito garantizado (Poscondiciones):**
+  * Cada préstamo/vale registrado queda guardado de forma persistente en la base de datos local y asociado al trabajador correspondiente.
+  * La liquidación sabatina queda calculada y registrada con el desglose de ingreso bruto, descuentos por préstamos y saldo neto a pagar a cada trabajador, además del resumen de gastos de transporte y ganancia neta del mayordomo.
+  * Los movimientos quedan marcados pendientes de sincronización asíncrona hacia la nube cuando haya conectividad.
+
+* **Principal escenario de éxito:**
+  1. El mayordomo abre el módulo de finanzas/raya en la aplicación móvil.
+  2. Para registrar un préstamo entre semana, el mayordomo selecciona al trabajador, ingresa el monto del vale y confirma el registro.
+  3. El sistema valida el monto, guarda el préstamo en la base de datos local y actualiza el saldo de adeudos acumulados del trabajador.
+  4. Al llegar el cierre semanal (sábado), el mayordomo selecciona la opción de generar liquidación sabatina.
+  5. El sistema calcula para cada trabajador el total devengado por asistencia/destajo, resta el total de préstamos registrados en la semana y muestra el neto a pagar.
+  6. El mayordomo ingresa o verifica los gastos de transporte (*troca*) de la semana.
+  7. El sistema calcula el resumen general de la cuadrilla (total pagado, préstamos descontados, transporte y ganancia neta del mayordomo).
+  8. El mayordomo confirma el cierre de la liquidación sabatina y el sistema guarda el registro de forma local mostrando la confirmación en pantalla.
+
+* **Extensiones (Flujos alternativos):**
+  * **2a. El monto del préstamo supera el saldo acumulado estimado del trabajador:**
+    1. El sistema muestra una advertencia indicando que el vale excede lo acumulado hasta el momento.
+    2. El mayordomo decide si confirma el adelanto bajo su criterio o cancela la operación.
+  * **3a. Monto inválido o igual a cero al registrar préstamo o gasto:**
+    1. El sistema rechaza el valor y solicita un importe mayor a cero.
+    2. El mayordomo corrige la cantidad y reintenta guardar.
+  * **5a. El trabajador tiene saldo pendiente de semanas anteriores o no alcanzó a cubrir su préstamo con la raya:**
+    1. El sistema calcula neto a pagar en $0.00 y registra el remanente como saldo pendiente para el siguiente periodo.
+  * ***b. En cualquier momento el dispositivo se queda sin batería o se reinicia:**
+    1. Gracias a las transacciones atómicas en la base de datos local, al reabrir la app se conservan los registros guardados y se recupera el estado previo sin pérdida de información.
+
+* **Requisitos especiales:**
+  * Cálculos financieros precisos sin errores de redondeo que comprometan los pagos semanales.
+  * Operación 100% funcional sin conexión a internet (offline-first) y guardado local en menos de 1 segundo.
+  * Interfaz clara y legible en exteriores con botones amplios.
+
+* **Lista de variaciones de tecnología y datos:**
+  * 2a. El monto del vale y de gastos de transporte se captura mediante teclado numérico táctil de la aplicación.
+  * 5a. La consulta de la liquidación por trabajador puede visualizarse en pantalla como resumen individual o en lista consolidada de la cuadrilla.
+
+* **Frecuencia de ocurrencia:**
+  * Préstamos: ocasional o diaria durante la semana laboral.
+  * Liquidación sabatina: semanal (cierre de semana).
+
+* **Cuestiones abiertas:**
+  * ¿Se requerirá exportar o compartir un comprobante/resumen de la raya sabatina (por ejemplo, en texto o PDF) al finalizar el cálculo?
+  * ¿Cómo se manejarán abonos parciales a deudas arrastradas de semanas anteriores?
+
+
+  ---
+
+  
