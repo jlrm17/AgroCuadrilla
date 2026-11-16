@@ -404,3 +404,68 @@
 * **Cuestiones abiertas:**
   * ¿Se incluirá un espacio para firma digital o confirmación de recibido por parte de cada trabajador en el reporte semanal?
   * ¿Por cuánto tiempo se conservará el historial completo en el teléfono antes de archivarse únicamente en la nube?
+
+
+
+  ---
+
+
+  ## CU06: Administrar Acceso, Sesión y Respaldo Local
+
+* **Alcance:** Aplicación móvil AgroCuadrilla (Android) y servicio de autenticación/respaldo
+* **Nivel:** Objetivo del usuario
+* **Actor Principal:** Mayordomo (encargado de la cuadrilla)
+* **Actores Secundarios / de Soporte:** Base de datos local (SQLite/Room), Servicio de autenticación y respaldo en la nube
+* **Stakeholders e Intereses:**
+  * **Mayordomo:** Quiere iniciar sesión de forma rápida y confiable sin quedar bloqueado en campo si baja la señal, y contar con un respaldo seguro de sus datos si el celular sufre daños, extravío o reemplazo.
+  * **Propietario / Productor:** Quiere que solo personal autorizado acceda a la información operativa y financiera de la cuadrilla y que los registros no se pierdan por incidentes con el dispositivo.
+  * **Trabajadores agrícolas:** Quieren que sus registros de asistencia, destajos y pagos estén protegidos contra accesos no autorizados o pérdidas accidentales.
+
+* **Precondiciones:**
+  * La aplicación móvil AgroCuadrilla está instalada en el dispositivo Android.
+  * Para el primer inicio de sesión o restauración remota, existe conectividad o credenciales cacheadas válidas en el dispositivo.
+
+* **Éxito garantizado (Poscondiciones):**
+  * El mayordomo accede al sistema con su sesión activa y sus datos locales protegidos según el estado de la cuenta.
+  * Si se solicita respaldo o restauración local, el archivo de base de datos o paquete de respaldo queda generado o restaurado de forma íntegra en SQLite/Room.
+  * Los datos sensibles de sesión y registros críticos permanecen consistentes ante cambios de estado.
+
+* **Principal escenario de éxito:**
+  1. El mayordomo abre la aplicación móvil AgroCuadrilla y accede al módulo de cuenta, sesión o respaldo.
+  2. Para iniciar sesión, el mayordomo ingresa sus credenciales autorizadas y confirma el acceso.
+  3. El sistema valida las credenciales (usando sesión local válida si está sin conexión o verificando con el servicio cuando hay red) y abre la pantalla principal de la cuadrilla.
+  4. Si el mayordomo selecciona generar un respaldo local, el sistema empaqueta el estado actual de la base de datos local y confirma la creación del archivo de respaldo.
+  5. Si el mayordomo selecciona restaurar un respaldo válido, el sistema verifica la integridad del archivo, actualiza la base de datos local y notifica que la restauración concluyó.
+
+* **Extensiones (Flujos alternativos):**
+  * **2a. Credenciales incorrectas o cuenta inactiva:**
+    1. El sistema rechaza el acceso y muestra un mensaje claro indicando el motivo del fallo.
+    2. El mayordomo reintenta ingresar los datos o contacta al administrador/propietario.
+  * **3a. El dispositivo no tiene conexión a internet y no existe una sesión local previa válida:**
+    1. El sistema informa que se requiere conexión para validar el primer acceso o renovar el token expirado.
+    2. El mayordomo espera a contar con señal o red Wi-Fi para intentar de nuevo.
+  * **4a. Espacio insuficiente en el almacenamiento del dispositivo al generar respaldo:**
+    1. El sistema detiene la creación del respaldo y alerta sobre la falta de espacio disponible.
+    2. El mayordomo libera espacio o cancela la operación sin dañar la base de datos actual.
+  * **5a. El archivo de respaldo está corrupto o es incompatible:**
+    1. El sistema rechaza la restauración antes de sobrescribir los datos actuales y muestra un aviso de error.
+    2. El sistema conserva intacta la información vigente en SQLite/Room.
+  * ***b. En cualquier momento se interrumpe la energía o se cierra la aplicación:**
+    1. Las operaciones sobre SQLite/Room usan transacciones atómicas para evitar bases de datos a medio escribir o corruptas.
+
+* **Requisitos especiales:**
+  * Permitir trabajo continuo sin conexión una vez autenticada la sesión en el dispositivo.
+  * Protección básica de datos locales y tokens de sesión acordes con buenas prácticas de Android.
+  * Tiempo de respuesta rápido (menor a 2 segundos para validación de sesión local y operaciones ligeras).
+
+* **Lista de variaciones de tecnología y datos:**
+  * 2a. El inicio de sesión puede realizarse mediante usuario/correo y contraseña o método de autenticación configurado para el proyecto.
+  * 4a. El respaldo puede guardarse como archivo local exportable en el almacenamiento del dispositivo o sincronizarse con el servicio en la nube.
+
+* **Frecuencia de ocurrencia:**
+  * Inicio de sesión: al instalar/abrir por primera vez o tras cerrar sesión/caducar el periodo.
+  * Respaldo/restauración: semanal, al cambiar de dispositivo o ante incidencias técnicas.
+
+* **Cuestiones abiertas:**
+  * ¿Se requerirá bloqueo automático por PIN o biometría al reabrir la app en el teléfono del mayordomo?
+  * ¿Cómo se manejarán los registros no sincronizados si el mayordomo cierra sesión de forma manual?
