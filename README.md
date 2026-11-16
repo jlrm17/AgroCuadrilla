@@ -345,3 +345,62 @@
 * **Cuestiones abiertas:**
   * ¿Se requerirá que el propietario o administrador apruebe previamente los cambios de tarifa antes de aplicarlos en la liquidación?
   * ¿Cómo se manejará el saldo pendiente de un trabajador que causa baja antes de liquidar un préstamo?
+
+
+  ---
+
+
+
+  ## CU05: Consultar Historial y Generar Reportes de Liquidación
+
+* **Alcance:** Aplicación móvil AgroCuadrilla (Android)
+* **Nivel:** Objetivo del usuario
+* **Actor Principal:** Mayordomo (encargado de la cuadrilla)
+* **Actores Secundarios / de Soporte:** Propietario / Productor (receptor del reporte), Base de datos local (SQLite/Room)
+* **Stakeholders e Intereses:**
+  * **Mayordomo:** Quiere consultar rápidamente semanas pasadas para aclarar dudas de algún trabajador y compartir el resumen de la raya con el propietario sin hacer cuentas manuales.
+  * **Trabajadores agrícolas:** Quieren verificar el detalle histórico de sus jornadas, botes/surcos acumulados, vales descontados y pagos recibidos ante cualquier aclaración.
+  * **Propietario / Productor:** Quiere recibir un reporte claro y desglosado del gasto semanal de mano de obra, préstamos y transporte (*troca*) para su control administrativo y financiero.
+
+* **Precondiciones:**
+  * El mayordomo ha iniciado sesión previamente en la aplicación móvil con sus credenciales autorizadas.
+  * Existen registros históricos de asistencias, préstamos o liquidaciones sabatinas cerradas en la base de datos local (SQLite/Room).
+
+* **Éxito garantizado (Poscondiciones):**
+  * El mayordomo visualiza en pantalla el desglose histórico filtrado por periodo semanal o por trabajador.
+  * En caso de solicitar exportación, el sistema genera un archivo o resumen estructurado (PDF o texto legible) listo para guardarse o compartirse localmente.
+  * Los datos históricos permanecen íntegros y en modo de solo lectura.
+
+* **Principal escenario de éxito:**
+  1. El mayordomo abre el módulo de historial y reportes en la aplicación móvil.
+  2. El sistema muestra la lista de semanas o periodos de liquidación registrados ordenados del más reciente al más antiguo.
+  3. El mayordomo selecciona una semana específica (o aplica un filtro por trabajador).
+  4. El sistema consulta la base de datos local y presenta el desglose completo: días trabajados, unidades de destajo, préstamos descontados, gastos de transporte y totales netos pagados.
+  5. El mayordomo selecciona la opción de generar reporte o comprobante de liquidación.
+  6. El sistema genera el documento de resumen y ofrece compartirlo o guardarlo en el dispositivo.
+
+* **Extensiones (Flujos alternativos):**
+  * **2a. No existen liquidaciones cerradas o registros en el periodo consultado:**
+    1. El sistema muestra un mensaje informativo indicando que aún no hay registros cerrados para esa selección.
+    2. El sistema permite regresar o seleccionar otro rango de fechas.
+  * **5a. Error o falta de espacio al generar el archivo del reporte:**
+    1. El sistema notifica que no fue posible crear el archivo descargable en el almacenamiento del teléfono.
+    2. El sistema mantiene disponible la vista resumida en pantalla para consulta directa.
+  * **6a. El dispositivo no tiene conexión a internet al intentar compartir el reporte:**
+    1. El sistema guarda el reporte localmente en el dispositivo y permite enviarlo posteriormente por mensajería o correo cuando se recupere la señal.
+
+* **Requisitos especiales:**
+  * Consulta local instantánea (menor a 1 segundo) sin requerir acceso a internet en el campo.
+  * Formato de reporte claro, ordenado y fácil de leer desde pantallas móviles o al imprimirse.
+  * Protección de integridad: los periodos cerrados consultados en el historial no pueden alterarse accidentalmente desde esta vista.
+
+* **Lista de variaciones de tecnología y datos:**
+  * 3a. El filtrado puede realizarse por semana calendario, ciclo de corte sabatino o búsqueda por nombre de trabajador.
+  * 6a. El reporte puede generarse en formato PDF o texto estructurado compatible con aplicaciones de mensajería instaladas en Android.
+
+* **Frecuencia de ocurrencia:**
+  * Semanal (al finalizar el cierre de la raya sabatina o al rendir cuentas al productor) y ocasional ante aclaraciones de trabajadores.
+
+* **Cuestiones abiertas:**
+  * ¿Se incluirá un espacio para firma digital o confirmación de recibido por parte de cada trabajador en el reporte semanal?
+  * ¿Por cuánto tiempo se conservará el historial completo en el teléfono antes de archivarse únicamente en la nube?
