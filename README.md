@@ -469,3 +469,42 @@
 * **Cuestiones abiertas:**
   * ¿Se requerirá bloqueo automático por PIN o biometría al reabrir la app en el teléfono del mayordomo?
   * ¿Cómo se manejarán los registros no sincronizados si el mayordomo cierra sesión de forma manual?
+
+
+
+  ---
+
+
+
+  ## Diagrama de Casos de Uso (UML)
+
+```mermaid
+flowchart LR
+    %% Actores Principales y Secundarios
+    Mayordomo(["👤 Mayordomo<br/>(Actor Principal)"])
+    Propietario(["👤 Propietario / Productor<br/>(Actor Secundario)"])
+    Nube(["☁️ Servicio Nube / API REST<br/>(Sistema Externo)"])
+
+    %% Frontera del Sistema
+    subgraph Sistema ["📱 Sistema AgroCuadrilla (App Móvil Offline-First)"]
+        direction TB
+        CU01(["CU01: Registrar Asistencia<br/>y Labor Diaria"])
+        CU02(["CU02: Registrar Préstamo<br/>y Calcular Liquidación"])
+        CU03(["CU03: Sincronizar Datos<br/>Locales con la Nube"])
+        CU04(["CU04: Gestionar Cuadrilla<br/>y Tarifas de Labor"])
+        CU05(["CU05: Consultar Historial y<br/>Generar Reportes de Liquidación"])
+        CU06(["CU06: Administrar Acceso,<br/>Sesión y Respaldo Local"])
+    end
+
+    %% Relaciones del Actor Principal
+    Mayordomo --- CU01
+    Mayordomo --- CU02
+    Mayordomo --- CU03
+    Mayordomo --- CU04
+    Mayordomo --- CU05
+    Mayordomo --- CU06
+
+    %% Relaciones de Actores Secundarios / Sistemas Externos
+    CU05 --- Propietario
+    CU03 --- Nube
+    CU06 -.->|"«extend»<br/>Respaldo remoto"| Nube
