@@ -475,10 +475,11 @@
   ---
 
 
-
   ## Diagrama de Casos de Uso (UML)
 
-```mermaid
+  
+
+ ```mermaid
 flowchart LR
     %% Actores Principales y Secundarios
     Mayordomo(["👤 Mayordomo<br/>(Actor Principal)"])
@@ -508,3 +509,128 @@ flowchart LR
     CU05 --- Propietario
     CU03 --- Nube
     CU06 -.->|"«extend»<br/>Respaldo remoto"| Nube
+```
+
+---
+
+
+
+## Modelo de Dominio (Diagrama de Clases Conceptuales)
+
+
+
+
+```mermaid
+classDiagram
+    direction TB
+
+    class Mayordomo {
+        +String idMayordomo
+        +String nombreCompleto
+        +String telefono
+        +String usuario
+        +Float tarifaComision
+    }
+
+    class Cuadrilla {
+        +String idCuadrilla
+        +String nombre
+        +String comunidad
+        +Boolean activa
+    }
+
+    class Trabajador {
+        +String idTrabajador
+        +String nombreCompleto
+        +String apodo
+        +String telefono
+        +Boolean activo
+    }
+
+    class Predio {
+        +String idPredio
+        +String nombreParcela
+        +String ubicacion
+        +String propietario
+    }
+
+    class TipoLabor {
+        +String idLabor
+        +String nombreLabor
+        +String modalidadPago
+        +String unidadMedida
+        +Float tarifaVigente
+    }
+
+    class Jornada {
+        +String idJornada
+        +Date fecha
+        +String observaciones
+        +String estadoSincronizacion
+    }
+
+    class RegistroAsistencia {
+        +String idRegistro
+        +Boolean asistio
+        +Float cantidadDestajo
+        +Float importeGanado
+    }
+
+    class Prestamo {
+        +String idPrestamo
+        +Date fechaEntrega
+        +Float monto
+        +String concepto
+        +Boolean descontado
+        +String estadoSincronizacion
+    }
+
+    class GastoTraslado {
+        +String idGasto
+        +Date fecha
+        +String tipoGasto
+        +Float monto
+        +String descripcion
+        +String estadoSincronizacion
+    }
+
+    class LiquidacionSemanal {
+        +String idLiquidacion
+        +Date fechaInicio
+        +Date fechaCorteSabado
+        +Float totalBrutoManoObra
+        +Float totalPrestamosDescontados
+        +Float totalGastosTraslado
+        +Float gananciaNetaMayordomo
+        +Boolean cerrada
+    }
+
+    class DetallePagoTrabajador {
+        +String idDetalle
+        +Int diasTrabajados
+        +Float totalUnidadesDestajo
+        +Float subtotalGanado
+        +Float prestamosDeducidos
+        +Float pagoNetoEntregado
+    }
+
+    %% Relaciones y Multiplicidades
+    Mayordomo "1" --> "1..*" Cuadrilla : administra
+    Cuadrilla "1" o-- "1..*" Trabajador : agrupa
+    Mayordomo "1" --> "0..*" Jornada : registra
+    Jornada "0..*" --> "1" Cuadrilla : corresponde a
+    Jornada "0..*" --> "1" Predio : se realiza en
+    Jornada "1" *-- "1..*" RegistroAsistencia : contiene
+    Trabajador "1" --> "0..*" RegistroAsistencia : participa en
+    RegistroAsistencia "0..*" --> "1" TipoLabor : aplica tarifa de
+
+    Trabajador "1" --> "0..*" Prestamo : solicita
+    Mayordomo "1" --> "0..*" Prestamo : otorga
+
+    Cuadrilla "1" --> "0..*" GastoTraslado : genera
+    Mayordomo "1" --> "0..*" GastoTraslado : registra
+
+    Cuadrilla "1" --> "0..*" LiquidacionSemanal : liquida en
+    LiquidacionSemanal "1" *-- "1..*" DetallePagoTrabajador : desglosa
+    Trabajador "1" --> "0..*" DetallePagoTrabajador : recibe
+```
