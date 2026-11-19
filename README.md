@@ -477,7 +477,7 @@
 
   ## Diagrama de Casos de Uso (UML)
 
-  
+
 
  ```mermaid
 flowchart LR
@@ -634,3 +634,34 @@ classDiagram
     LiquidacionSemanal "1" *-- "1..*" DetallePagoTrabajador : desglosa
     Trabajador "1" --> "0..*" DetallePagoTrabajador : recibe
 ```
+
+---
+
+
+### DSS — CU01: Registrar Asistencia y Labor Diaria
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor M as Mayordomo
+    participant S as :SistemaAgroCuadrilla
+
+    M->>S: iniciarRegistroJornada(fecha, idPredio, idLabor)
+    S-->>M: mostrarTrabajadoresYTarifa(listaTrabajadores, modalidadPago, tarifaVigente)
+
+    loop Por cada trabajador en la cuadrilla
+        M->>S: registrarAsistenciaYAvance(idTrabajador, asistio, cantidadDestajo)
+        S-->>M: mostrarImporteCalculado(importeGanado)
+    end
+
+    M->>S: confirmarJornada()
+
+    alt Con conexión disponible
+        S->>S: guardarJornadaLocal(Sincronizado)
+        S-->>M: confirmarGuardado(Jornada registrada)
+    else Sin conexión a red
+        S->>S: guardarJornadaLocal(Pendiente_Sincronizacion)
+        S-->>M: notificarModoOffline(Guardado local pendiente de sincronizar)
+    end
+```
+
