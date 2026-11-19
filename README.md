@@ -701,3 +701,30 @@ sequenceDiagram
     end
 ```
 
+
+---
+
+
+## DSS — CU03: Sincronizar Datos Locales con la Nube
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant M as Mayordomo
+    participant S as :SistemaAgroCuadrilla
+
+    M->>S: iniciarSincronizacion()
+    S-->>M: verificarConectividadYPendientes(estadoRed, totalPendientes)
+
+    alt Sin conexión a internet
+        S-->>M: notificarModoOffline(Datos conservados en local pendientes de envio)
+    else Con conexión disponible
+        M->>S: confirmarEnvioYActualizacion()
+        alt Transmisión exitosa de lotes y catálogo
+            S-->>M: mostrarResumenSincronizacion(lotesEnviados, catalogoActualizado)
+        else Falla de red o conflicto en registro
+            S-->>M: notificarFallaOConflicto(lotePendienteOObservado)
+        end
+    end
+```
+
