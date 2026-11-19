@@ -665,3 +665,39 @@ sequenceDiagram
     end
 ```
 
+
+---
+
+
+## DSS — CU02: Registrar Préstamo y Calcular Liquidación Sabatina
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant M as Mayordomo
+    participant S as :SistemaAgroCuadrilla
+
+    opt Registro de préstamo o vale entre semana
+        M->>S: seleccionarTrabajadorParaPrestamo(idTrabajador)
+        S-->>M: mostrarSaldoAcumuladoYDeudas(saldoEstimado, adeudoPrevio)
+        M->>S: registrarPrestamo(idTrabajador, montoVale)
+        alt Monto válido
+            S-->>M: confirmarPrestamoRegistrado(nuevoAdeudoTotal)
+        else Monto excede saldo estimado o es inválido
+            S-->>M: solicitarConfirmacionOValidacion(alertaMonto)
+        end
+    end
+
+    M->>S: iniciarLiquidacionSabatina(idSemana)
+    S-->>M: mostrarResumenTrabajadores(listaLiquidacionIndividual)
+    M->>S: ingresarGastosTransporte(montoTroca)
+    S-->>M: mostrarResumenGeneralCuadrilla(totalPagado, totalVales, montoTroca, gananciaNetaMayordomo)
+    M->>S: confirmarCierreLiquidacionSabatina()
+
+    alt Con conexión disponible
+        S-->>M: confirmarLiquidacionGuardada(Sincronizado)
+    else Sin conexión a red
+        S-->>M: notificarModoOffline(Guardado local pendiente de sincronizar)
+    end
+```
+
