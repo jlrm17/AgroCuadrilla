@@ -138,13 +138,13 @@
   9. El sistema almacena los datos de forma local y confirma el éxito de la operación en pantalla.
 
 * **Extensiones (Flujos alternativos):**
-  * **3a. Trabajador temporal o no listado:**
+  - **3a. Trabajador temporal o no listado:**
     1. El mayordomo selecciona la opción de "Agregar trabajador eventual".
     2. El sistema solicita el nombre y datos básicos, los registra de manera local y continúa con el pase de lista normal.
-  * **4a. Error de captura en las unidades de destajo:**
+  - **4a. Error de captura en las unidades de destajo:**
     1. El sistema detecta un valor numérico inválido o negativo y muestra una alerta visual.
     2. El mayordomo corrige el dato numérico y el sistema valida de nuevo.
-  * ***b. En cualquier momento el dispositivo pierde energía o se apaga:**
+  - **5b. En cualquier momento el dispositivo pierde energía o se apaga:**
     1. Gracias al almacenamiento local por transacciones atómicas, al reiniciar la aplicación se recupera automáticamente el último estado guardado sin pérdida de datos.
 
 * **Requisitos especiales:**
@@ -197,15 +197,15 @@
   8. El mayordomo confirma el cierre de la liquidación sabatina y el sistema guarda el registro de forma local mostrando la confirmación en pantalla.
 
 * **Extensiones (Flujos alternativos):**
-  * **2a. El monto del préstamo supera el saldo acumulado estimado del trabajador:**
+  - **2a. El monto del préstamo supera el saldo acumulado estimado del trabajador:**
     1. El sistema muestra una advertencia indicando que el vale excede lo acumulado hasta el momento.
     2. El mayordomo decide si confirma el adelanto bajo su criterio o cancela la operación.
-  * **3a. Monto inválido o igual a cero al registrar préstamo o gasto:**
+  - **3a. Monto inválido o igual a cero al registrar préstamo o gasto:**
     1. El sistema rechaza el valor y solicita un importe mayor a cero.
     2. El mayordomo corrige la cantidad y reintenta guardar.
-  * **5a. El trabajador tiene saldo pendiente de semanas anteriores o no alcanzó a cubrir su préstamo con la raya:**
+  - **5a. El trabajador tiene saldo pendiente de semanas anteriores o no alcanzó a cubrir su préstamo con la raya:**
     1. El sistema calcula neto a pagar en $0.00 y registra el remanente como saldo pendiente para el siguiente periodo.
-  * ***b. En cualquier momento el dispositivo se queda sin batería o se reinicia:**
+  - **6b. En cualquier momento el dispositivo se queda sin batería o se reinicia:**
     1. Gracias a las transacciones atómicas en la base de datos local, al reabrir la app se conservan los registros guardados y se recupera el estado previo sin pérdida de información.
 
 * **Requisitos especiales:**
@@ -301,13 +301,13 @@
   * **Propietario / Productor:** Quiere que las tarifas aplicadas coincidan con lo autorizado para la parcela y que el padrón de la cuadrilla refleje con exactitud quién trabaja en cada periodo.
 
 * **Precondiciones:**
-  * El mayordomo ha iniciado sesión previamente en la aplicación móvil con sus credenciales autorizadas.
-  * La aplicación cuenta con almacenamiento local disponible (SQLite/Room).
+  - El mayordomo ha iniciado sesión previamente en la aplicación móvil con sus credenciales autorizadas.
+  - La aplicación cuenta con almacenamiento local disponible (SQLite/Room).
 
 * **Éxito garantizado (Poscondiciones):**
-  * Los cambios en el catálogo de trabajadores (altas, modificaciones o bajas/inactivaciones) y las tarifas de labor quedan guardados de forma persistente en la base de datos local.
-  * Los módulos de asistencia, destajo y liquidación reflejan las tarifas y trabajadores activos vigentes sin afectar el historial ya cerrado de periodos anteriores.
-  * Los cambios quedan marcados pendientes de sincronización hacia la nube cuando haya conectividad.
+  - Los cambios en el catálogo de trabajadores (altas, modificaciones o bajas/inactivaciones) y las tarifas de labor quedan guardados de forma persistente en la base de datos local.
+  - Los módulos de asistencia, destajo y liquidación reflejan las tarifas y trabajadores activos vigentes sin afectar el historial ya cerrado de periodos anteriores.
+  - Los cambios quedan marcados pendientes de sincronización hacia la nube cuando haya conectividad.
 
 * **Principal escenario de éxito:**
   1. El mayordomo abre el módulo de gestión de cuadrilla y tarifas en la aplicación móvil.
@@ -318,16 +318,16 @@
   6. El mayordomo repite los pasos 3 a 5 si necesita realizar más ajustes y sale del módulo.
 
 * **Extensiones (Flujos alternativos):**
-  * **3a. El mayordomo da de baja o marca como inactivo a un trabajador:**
+  - **3a. El mayordomo da de baja o marca como inactivo a un trabajador:**
     1. El mayordomo selecciona al trabajador y elige la opción de desactivar o dar de baja.
     2. El sistema solicita confirmación y marca al trabajador como inactivo en el catálogo local, conservando su historial previo de asistencias, préstamos y pagos.
-  * **4a. Datos incompletos o tarifa inválida (cero o negativa):**
+  - **4a. Datos incompletos o tarifa inválida (cero o negativa):**
     1. El sistema detecta el campo faltante o el valor no válido y muestra un aviso en pantalla.
     2. El mayordomo corrige la información y reintenta guardar.
-  * **4b. Se intenta registrar un trabajador con nombre duplicado en la misma cuadrilla:**
+  - **4b. Se intenta registrar un trabajador con nombre duplicado en la misma cuadrilla:**
     1. El sistema alerta sobre una posible coincidencia con un trabajador ya existente.
     2. El mayordomo decide si confirma el registro (por ejemplo, para distinguir homónimos) o cancela la operación.
-  * ***b. En cualquier momento el dispositivo se queda sin batería o se reinicia:**
+  - **5b. En cualquier momento el dispositivo se queda sin batería o se reinicia:**
     1. Las transacciones locales atómicas conservan los cambios confirmados antes del corte y evitan registros corruptos.
 
 * **Requisitos especiales:**
@@ -438,37 +438,36 @@
   5. Si el mayordomo selecciona restaurar un respaldo válido, el sistema verifica la integridad del archivo, actualiza la base de datos local y notifica que la restauración concluyó.
 
 * **Extensiones (Flujos alternativos):**
-  * **2a. Credenciales incorrectas o cuenta inactiva:**
+  - **2a. Credenciales incorrectas o cuenta inactiva:**
     1. El sistema rechaza el acceso y muestra un mensaje claro indicando el motivo del fallo.
     2. El mayordomo reintenta ingresar los datos o contacta al administrador/propietario.
-  * **3a. El dispositivo no tiene conexión a internet y no existe una sesión local previa válida:**
+  - **3a. El dispositivo no tiene conexión a internet y no existe una sesión local previa válida:**
     1. El sistema informa que se requiere conexión para validar el primer acceso o renovar el token expirado.
     2. El mayordomo espera a contar con señal o red Wi-Fi para intentar de nuevo.
-  * **4a. Espacio insuficiente en el almacenamiento del dispositivo al generar respaldo:**
+  - **4a. Espacio insuficiente en el almacenamiento del dispositivo al generar respaldo:**
     1. El sistema detiene la creación del respaldo y alerta sobre la falta de espacio disponible.
     2. El mayordomo libera espacio o cancela la operación sin dañar la base de datos actual.
-  * **5a. El archivo de respaldo está corrupto o es incompatible:**
+  - **5a. El archivo de respaldo está corrupto o es incompatible:**
     1. El sistema rechaza la restauración antes de sobrescribir los datos actuales y muestra un aviso de error.
-    2. El sistema conserva intacta la información vigente en SQLite/Room.
-  * ***b. En cualquier momento se interrumpe la energía o se cierra la aplicación:**
-    1. Las operaciones sobre SQLite/Room usan transacciones atómicas para evitar bases de datos a medio escribir o corruptas.
+    2. El sistema conserva intacta la información vigente en la base de datos local.
+  - **6b. En cualquier momento el dispositivo pierde energía o se reinicia durante el respaldo o restauración:**
+    1. Las operaciones locales atómicas evitan bases de datos a medio escribir y permiten reintentar con seguridad al reiniciar la aplicación.
 
 * **Requisitos especiales:**
-  * Permitir trabajo continuo sin conexión una vez autenticada la sesión en el dispositivo.
-  * Protección básica de datos locales y tokens de sesión acordes con buenas prácticas de Android.
-  * Tiempo de respuesta rápido (menor a 2 segundos para validación de sesión local y operaciones ligeras).
+  - Validación de sesión local *Offline-First* sin bloquear el trabajo en campo cuando no haya señal celular.
+  - Respaldo y restauración íntegros en SQLite/Room con tiempos de respuesta ágiles.
+  - Protección de datos sensibles y control de acceso para el encargado autorizado.
 
 * **Lista de variaciones de tecnología y datos:**
-  * 2a. El inicio de sesión puede realizarse mediante usuario/correo y contraseña o método de autenticación configurado para el proyecto.
-  * 4a. El respaldo puede guardarse como archivo local exportable en el almacenamiento del dispositivo o sincronizarse con el servicio en la nube.
+  - 2a. El inicio de sesión puede apoyarse en credenciales locales cacheadas o validación remota mediante servicio HTTPS/JSON cuando haya red.
+  - 4a. El respaldo local puede generarse de forma manual por el mayordomo o programarse automáticamente al cerrar ciclos operativos.
 
 * **Frecuencia de ocurrencia:**
-  * Inicio de sesión: al instalar/abrir por primera vez o tras cerrar sesión/caducar el periodo.
-  * Respaldo/restauración: semanal, al cambiar de dispositivo o ante incidencias técnicas.
+  - Al iniciar jornada/sesión, de forma periódica al respaldar información y de manera puntual ante cambio o restauración de dispositivo.
 
 * **Cuestiones abiertas:**
-  * ¿Se requerirá bloqueo automático por PIN o biometría al reabrir la app en el teléfono del mayordomo?
-  * ¿Cómo se manejarán los registros no sincronizados si el mayordomo cierra sesión de forma manual?
+  - ¿Se requerirá bloqueo automático por inactividad o PIN/biometría adicional en el teléfono?
+  - ¿Dónde se almacenarán por defecto los archivos de respaldo local (almacenamiento interno de la app o carpeta exportable)?
 
 
 
